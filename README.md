@@ -4,7 +4,7 @@ When should a battery in Spain charge and discharge, knowing only what is known 
 
 The goal is to forecast Spanish day-ahead power prices, dispatch a 10 MW / 20 MWh battery on the forecast, and measure how much of the perfect-foresight revenue it keeps.
 
-**Work in progress.** Done so far: price data and price patterns.
+**Work in progress.** Done so far: price data, price patterns and the perfect-foresight ceiling.
 
 ## Data
 
@@ -37,12 +37,32 @@ The cheap hours sit in the middle of the day and spread out as the days get long
 
 Hours at or below zero are mostly a spring event: 36% of all hours in April 2024, 36% in May 2025 and 28% in February 2026.
 
+## The ceiling: perfect foresight
+
+If the battery knew every price in advance, how much could it earn? No forecast can beat this under the same rules, so it is the yardstick for everything that follows. The schedule is a linear programme solved day by day.
+
+| year | revenue (thousand EUR) | EUR per MW and day | cycles per day | revenue with no losses (thousand EUR) |
+|---|---|---|---|---|
+| 2023 | 473 | 130 | 1.66 | 671 |
+| 2024 | 482 | 132 | 1.73 | 627 |
+| 2025 | 702 | 192 | 1.93 | 862 |
+| 2026 (to 27 Dec) | 914 | 253 | 1.94 | 1157 |
+
+Assumptions:
+
+- 10 MW, 20 MWh and 85% round-trip efficiency, split equally between charging and discharging. The 85% is an assumption, not a measured value.
+- The battery starts and ends each day empty. Letting it carry energy overnight adds only 0.6% over the four years.
+- Day-ahead market only, and too small to move the price. No fees, taxes or grid charges.
+- No cost for wearing out the battery, so nearly two cycles a day is optimistic.
+- When prices are negative the battery may charge and discharge within the same period, which means being paid to waste energy.
+
 ## Run it
 
 ```bash
 pip install -r requirements.txt
 python -m battery.omie   # downloads about 1,450 small files into data/
 python -m battery.patterns   # figures and tables
+python -m battery.dispatch   # perfect-foresight revenue
 pytest
 ```
 
@@ -50,4 +70,4 @@ The data is not included in the repository; the command above rebuilds it.
 
 ## Next
 
-Dispatch with perfect foresight, a fixed-hours rule to beat, the forecast, and the days when it fails.
+A fixed-hours rule to beat, the forecast, and the days when it fails.
