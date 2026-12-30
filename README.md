@@ -4,7 +4,7 @@ When should a battery in Spain charge and discharge, knowing only what is known 
 
 The goal is to forecast Spanish day-ahead power prices, dispatch a 10 MW / 20 MWh battery on the forecast, and measure how much of the perfect-foresight revenue it keeps.
 
-**Work in progress.** Done so far: price data.
+**Work in progress.** Done so far: price data and price patterns.
 
 ## Data
 
@@ -25,11 +25,24 @@ Things to handle in the raw files:
 
 Any file that is incomplete, belongs to another day or has the wrong number of periods is rejected. As an outside check, March and April of 2024 and 2026 match the prices on [Energy-Charts](https://www.energy-charts.info) in all 7,315 periods.
 
+## Price patterns
+
+![Average day by year](figures/shape_by_year.png)
+
+On the average day of 2024 the dearest hour was 57 EUR/MWh above the cheapest one. In 2026 the gap was 119. That gap is what a battery lives on.
+
+![Average day by month](figures/shape_by_month.png)
+
+The cheap hours sit in the middle of the day and spread out as the days get longer, which is what solar output would do. This is a reading of the price data alone: generation is not in the dataset yet.
+
+Hours at or below zero are mostly a spring event: 36% of all hours in April 2024, 36% in May 2025 and 28% in February 2026.
+
 ## Run it
 
 ```bash
 pip install -r requirements.txt
 python -m battery.omie   # downloads about 1,450 small files into data/
+python -m battery.patterns   # figures and tables
 pytest
 ```
 
@@ -37,4 +50,4 @@ The data is not included in the repository; the command above rebuilds it.
 
 ## Next
 
-Price patterns, dispatch with perfect foresight, a fixed-hours rule to beat, the forecast, and the days when it fails.
+Dispatch with perfect foresight, a fixed-hours rule to beat, the forecast, and the days when it fails.

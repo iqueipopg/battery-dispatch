@@ -9,7 +9,7 @@ description = "Day-ahead price forecasting and battery dispatch in the Spanish p
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.24", "pandas>=2.0", "pyarrow>=14.0"]
+dependencies = ["numpy>=1.24", "pandas>=2.0", "pyarrow>=14.0", "matplotlib>=3.8"]
 
 [project.optional-dependencies]
 test = ["pytest>=7.0"]
