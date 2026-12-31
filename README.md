@@ -4,7 +4,7 @@ When should a battery in Spain charge and discharge, knowing only what is known 
 
 The goal is to forecast Spanish day-ahead power prices, dispatch a 10 MW / 20 MWh battery on the forecast, and measure how much of the perfect-foresight revenue it keeps.
 
-**Work in progress.** Done so far: price data, price patterns and the perfect-foresight ceiling.
+**Work in progress.** Done so far: price data, price patterns, the perfect-foresight ceiling and the fixed-hours rules to beat.
 
 ## Data
 
@@ -56,6 +56,28 @@ Assumptions:
 - No cost for wearing out the battery, so nearly two cycles a day is optimistic.
 - When prices are negative the battery may charge and discharge within the same period, which means being paid to waste energy.
 
+## The bar: fixed hours
+
+A forecast is only worth having if it beats a rule that needs none. Here the battery follows the average price at each hour of the day over a past period, and never looks at the prices of the day itself. Two versions:
+
+- **Last year**: hours picked once a year, from the whole of the previous calendar year.
+- **Last 28 days**: hours picked again every day, from the four weeks up to the day before.
+
+| year | ceiling (thousand EUR) | last year | last 28 days |
+|---|---|---|---|
+| 2024 | 482 | 375 (78%) | 427 (89%) |
+| 2025 | 702 | 575 (82%) | 631 (90%) |
+| 2026 (to 27 Dec) | 914 | 728 (80%) | 812 (89%) |
+| total | 2098 | 1678 (80%) | 1870 (89%) |
+
+Percentages are the share of the ceiling. 2023 is left out because it has no year before it.
+
+With last year's hours the battery buys before dawn and in the early afternoon, and sells around 07:00-09:00 and 20:00-22:00. It makes two full cycles every day.
+
+The bar is high: four weeks of averages already keep 89% of the ceiling, so a forecast has the remaining 11% to play for. The window length was set at 28 days beforehand; 7, 14 and 56 days give 1886, 1882 and 1825 thousand EUR.
+
+The assumptions are those of the ceiling. The battery accepts whatever price the auction gives.
+
 ## Run it
 
 ```bash
@@ -63,6 +85,7 @@ pip install -r requirements.txt
 python -m battery.omie   # downloads about 1,450 small files into data/
 python -m battery.patterns   # figures and tables
 python -m battery.dispatch   # perfect-foresight revenue
+python -m battery.rule   # fixed-hours rules
 pytest
 ```
 
@@ -70,4 +93,4 @@ The data is not included in the repository; the command above rebuilds it.
 
 ## Next
 
-A fixed-hours rule to beat, the forecast, and the days when it fails.
+The forecast, and the days when it fails.
