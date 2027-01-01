@@ -4,7 +4,7 @@ When should a battery in Spain charge and discharge, knowing only what is known 
 
 The goal is to forecast Spanish day-ahead power prices, dispatch a 10 MW / 20 MWh battery on the forecast, and measure how much of the perfect-foresight revenue it keeps.
 
-**Work in progress.** Done so far: price data, price patterns, the perfect-foresight ceiling and the fixed-hours rules to beat.
+**Work in progress.** Done so far: price data, price patterns, the perfect-foresight ceiling, the fixed-hours rules to beat and the price forecast.
 
 ## Data
 
@@ -78,6 +78,31 @@ The bar is high: four weeks of averages already keep 89% of the ceiling, so a fo
 
 The assumptions are those of the ceiling. The battery accepts whatever price the auction gives.
 
+## The forecast
+
+The auction closes at noon on the day before delivery. By then the prices of that day are already public, and so is the weather forecast issued that morning. Everything else has to wait.
+
+The model is one ridge regression per hour of the day, fitted again every day on all the days before it. Inputs:
+
+- **Past prices**: one, two and seven days back, and the average of the last 28 days.
+- **Weather forecasts** from ECMWF, through [Open-Meteo](https://open-meteo.com): wind, solar radiation and temperature, averaged over a few places in Spain. Each hour uses the forecast **as it stood two days before**. A one-day-old forecast for the evening would have come out after the auction, and the weather that actually happened would be cheating.
+- **Mondays, Saturdays and Sundays.**
+
+The settings were chosen on September to December 2024. The test runs from 1 January 2025 to 27 December 2026. Mean absolute error in EUR/MWh:
+
+| forecast | price | shape of the day |
+|---|---|---|
+| same as yesterday | 21.59 | 16.27 |
+| mean of the last 28 days | 29.48 | 15.29 |
+| model, prices only | 17.91 | 13.21 |
+| **model, prices and weather** | **15.95** | **12.16** |
+
+The second column measures each price against the mean of its day. It is the one that matters here, because a battery earns from differences within the day and not from the level. On it the model is 20% better than the 28-day average, the rule to beat. Whether that turns into money is the next step.
+
+Errors are larger in 2026 than in 2025 (17.90 against 14.02), and so are the price swings.
+
+Limits: public holidays are treated as normal days, and there is no demand, gas price or plant outage data. Archived weather forecasts start in March 2024, so the first test days are trained on less than ten months.
+
 ## Run it
 
 ```bash
@@ -86,6 +111,8 @@ python -m battery.omie   # downloads about 1,450 small files into data/
 python -m battery.patterns   # figures and tables
 python -m battery.dispatch   # perfect-foresight revenue
 python -m battery.rule   # fixed-hours rules
+python -m battery.weather   # archived weather forecasts
+python -m battery.forecast   # price forecast and its errors
 pytest
 ```
 
@@ -93,4 +120,4 @@ The data is not included in the repository; the command above rebuilds it.
 
 ## Next
 
-The forecast, and the days when it fails.
+Dispatching the battery on the forecast, and the days when it fails.
